@@ -257,7 +257,7 @@ r_rural:Rd({seed:6,city:false,cars:[{x:.45,s:.3,c:'#7a8796'}]}),
 r_ped:Rd({seed:2,zebra:.55,peds:[{x:.2,s:.6},{x:-.3,s:.58,c:'#1f7bd6'}],sign:'ped',signX:318,signY:40}),
 r_red:Rd({seed:12,light:[1,0,0],cars:[{x:.45,s:.38,c:'#f0a500'}],zebra:.5})
 });
-const picFor=q=>{const p=q.pic,c=q.cat;
+const picFor=q=>{const p=q.pic,c=q.cat;if(c==='Тусгай машин')return p==='amb'?'r_amb':'r_police';
   if(p==='car'||!SG[p])return c==='Тусгай машин'?'r_police':c==='Тээвэрлэлт'?'r_bus':c==='Гэрэл'?'r_night':c==='Явган зорчигч'?'r_ped':c==='Хурд'?'r_rural':'r_city';
   if(p==='night')return 'r_night';if(p==='snow')return 'r_winter';return p};
 const $=id=>document.getElementById(id);
