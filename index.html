@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Жолоочийн шалгалтын тест</title>
+<meta name="claude:search" content="Монгол хэл дээрх жолооны үнэмлэхийн онолын шалгалтад бэлдэх тест. 20 асуулт, 20 минутын цагтай шалгалт, сэдвээр дадлага, алдсан асуултаа давтах, замын тэмдгийн товчоон. Алдвал яагаад буруу болохыг тайлбарлана. Цэнхэр замын тэмдгийн өнгөтэй квиз хэлбэрийн хуудас.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and clear
+   IDEA a road-sign plate and the computer exam booth screen
+   PICTURE the sign or traffic light of each question drawn large
+   COLOUR sign blue field, white plate, stop red, main-road yellow
+   TYPE Unbounded + Golos Text (both Cyrillic)
+   LAYOUT blue band with title, modes, timer and progress; card: picture left, answers right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1730);--ink:light-dark(#0d1526,#eef3ff);--blue:#0b5cd5;--blue2:light-dark(#e8f0fd,#13264a);--red:#d6232c;--yel:#ffc400;--ok:#138a4b;--mut:light-dark(#5b6478,#a9b6d3);--line:light-dark(#d7deea,#25365a);--card:light-dark(#fff,#10203f);--lnk:light-dark(#0b5cd5,#8fb6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--blue);color:#fff;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
+.wrap{max-width:1140px;margin:0 auto}
+h1{font:800 clamp(28px,4.4vw,46px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.sub{margin:0;max-width:62ch;opacity:.92}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:20px 0 16px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:12px}
+.modes button{border:0;background:none;color:#fff;font:600 15px "Golos Text",sans-serif;padding:10px 14px;min-height:44px;border-radius:9px;cursor:pointer}
+.modes button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.stat{display:flex;gap:18px;font-weight:600;white-space:nowrap;align-items:baseline}
+.stat b{font:800 22px Unbounded,sans-serif}
+#timer{font-variant-numeric:tabular-nums}#timer.low{color:var(--yel)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px}
+.cats button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:999px;padding:7px 13px;min-height:38px;font:600 14px "Golos Text",sans-serif;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#111}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:4px;padding-bottom:22px}
+.dots i{height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
+.dots i.cur{background:#fff}.dots i.ok{background:#5fe39a}.dots i.bad{background:var(--yel)}
+main{padding:clamp(22px,3vw,40px) max(5vw,16px) 56px}
+.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,36px)}
+.pic{background:var(--blue2);border-radius:16px;display:grid;place-items:center;padding:20px;min-height:300px;position:relative}
+.pic svg{width:min(100%,280px);height:auto;display:block;filter:drop-shadow(0 10px 0 rgba(0,0,0,.08))}
+.cat{position:absolute;left:14px;top:12px;font-size:13px;font-weight:600;color:var(--mut)}
+.qn{color:var(--mut);font-weight:600;margin:0 0 6px}
+h2{font:600 clamp(21px,2.4vw,27px)/1.25 "Golos Text",sans-serif;margin:0 0 18px;text-wrap:balance}
+.ans{display:grid;gap:10px}
+.ans button{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:16px/1.4 "Golos Text",sans-serif;cursor:pointer}
+.ans button:hover:not(:disabled){border-color:var(--blue)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ans .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);font-weight:700;font-size:14px}
+.ans button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.ans button.right .k{background:var(--ok);color:#fff}
+.ans button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.ans button.wrong .k{background:var(--red);color:#fff}
+.ans button:disabled{cursor:default}
+.ex{margin-top:16px;padding:14px 16px;border-radius:12px;border-left:5px solid var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.ex.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.ex h3{margin:0 0 4px;font-size:16px}.ex p{margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.btn{border:0;border-radius:12px;background:var(--blue);color:#fff;font:600 16px "Golos Text",sans-serif;padding:12px 22px;min-height:48px;cursor:pointer}
+.btn.ghost{background:none;color:var(--lnk);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{color:var(--mut);font-size:14px}
+.res{text-align:center;padding:10px 0 6px}
+.res .big{font:800 clamp(56px,10vw,96px)/1 Unbounded,sans-serif;margin:8px 0}
+.pass{color:var(--ok)}.fail{color:var(--red)}
+.rev{margin-top:24px;display:grid;gap:12px}
+.rev div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rev p{margin:4px 0 0}
+.empty{text-align:center;padding:30px 10px}
+h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif;letter-spacing:-.02em;margin:48px 0 6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:16px}
+.facts div{background:var(--blue2);border-radius:14px;padding:14px 16px}
+.facts b{display:block;font:800 24px/1.2 Unbounded,sans-serif;color:var(--lnk);white-space:nowrap}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--card)}
+.gal svg{width:72px;height:72px;display:block;margin:0 auto 8px}
+.gal figcaption{font-size:14px;line-height:1.3}
+.gal small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.note{color:var(--mut);font-size:13px;margin-top:24px}
+@media(max-width:720px){.card{grid-template-columns:minmax(0,1fr)}.pic{min-height:200px}.pic svg{width:min(62%,200px)}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Жолоочийн онолын шалгалтын бэлтгэл</h1>
+  <p class="sub">Шалгалттай ижил: 20 асуулт, 20 минут, 2 хүртэл алдаа. Алдвал яагаад буруу болохыг шууд тайлбарлана.</p>
+  <div class="bar">
+    <div class="modes" role="group" aria-label="Горим">
+      <button id="mExam" aria-pressed="true">Шалгалт</button>
+      <button id="mTopic" aria-pressed="false">Сэдвээр</button>
+      <button id="mWrong" aria-pressed="false">Алдсанаа давтах</button>
+    </div>
+    <div class="stat"><span id="tWrap">Цаг <b id="timer">20:00</b></span><span>Зөв <b id="sOk">0</b></span><span>Алдаа <b id="sBad">0</b></span></div>
+  </div>
+  <div class="cats" id="cats" hidden></div>
+  <div class="dots" id="dots"></div>
+</div></header>
+<main><div class="wrap" id="app"></div>
+<div class="wrap">
+  <h2 class="sec" id="tovch">Тоонууд ба тэмдгүүд</h2>
+  <p class="hint">Шалгалтад хамгийн их асуудаг тоонууд болон тэмдгүүд.</p>
+  <div class="facts">
+    <div><b>60 км/ц</b>Суурин газарт тэмдэггүй үед дээд хурд</div>
+    <div><b>15 / 30 м</b>Анхааруулах гурвалжин: суурин газарт / гадна</div>
+    <div><b>80 / 100 км/ц</b>Суурин газрын гадна / тууш замд дээд хурд</div>
+    <div><b>6 сар</b>Онолд тэнцсэн дүн хүчинтэй хугацаа</div>
+    <div><b>0 ‰</b>Согтууруулах ундаа: ямар ч хэмжээгээр хориотой</div>
+    <div><b>30 : 2</b>Зүрхний иллэг: 30 даралт, 2 амьсгал</div>
+    <div><b>101 · 102 · 103</b>Гал · Цагдаа · Түргэн тусламж</div>
+    <div><b>7 хоног</b>Онолд унавал дахин өгөх хүлээлт</div>
+  </div>
+  <div class="gal" id="gal"></div>
+  <p class="note">Дадлагын тест. Асуулт, тайлбарыг Замын хөдөлгөөний дүрэмд үндэслэн шинээр бичсэн. Албан ёсны шалгалтын асуулт, журам өөрчлөгдөж болох тул хүчин төгөлдөр дүрэмтэй тулгаж уншаарай.</p>
+</div></main>
+<script>
+{
+const R='#d6232c',B='#0b5cd5',Y='#ffc400',K='#111';
+const tri=(inner)=>`<svg viewBox="0 0 200 180"><path d="M100 8 L192 170 H8 Z" fill="${R}" stroke="${R}" stroke-width="10" stroke-linejoin="round"/><path d="M100 38 L166 152 H34 Z" fill="#fff"/>${inner}</svg>`;
+const ring=(inner)=>`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${R}"/><circle cx="100" cy="100" r="72" fill="#fff"/>${inner}</svg>`;
+const blue=(inner)=>`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${B}"/><circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="4"/>${inner}</svg>`;
+const light=(r,y,g,blink)=>`<svg viewBox="0 0 120 260"><rect x="38" y="200" width="44" height="60" fill="#5b6478"/><rect x="10" y="6" width="100" height="200" rx="22" fill="#1d2330"/><rect x="18" y="14" width="84" height="184" rx="16" fill="#2a3142"/>${[[r,R,'#4a2326',50],[y,Y,'#4a4020',106],[g,'#1fbf62','#1f4030',162]].map(([on,c,off,cy])=>`<circle cx="60" cy="${cy}" r="24" fill="${on?c:off}"${on&&blink?' opacity=".9"':''}/>${on?`<circle cx="52" cy="${cy-8}" r="6" fill="#fff" opacity=".5"/>`:''}`).join('')}${blink?'<text x="60" y="250" text-anchor="middle" font-size="18" fill="#fff" font-family="sans-serif">анивчина</text>':''}</svg>`;
+const SG={
+stop:`<svg viewBox="0 0 200 200"><path d="M62 6H138L194 62V138L138 194H62L6 138V62Z" fill="${R}"/><path d="M66 16H134L184 66V134L134 184H66L16 134V66Z" fill="none" stroke="#fff" stroke-width="5"/><text x="100" y="118" text-anchor="middle" font-size="50" font-weight="800" fill="#fff" font-family="sans-serif">ЗОГС</text></svg>`,
+yield:`<svg viewBox="0 0 200 180"><path d="M100 172 L192 10 H8 Z" fill="${R}" stroke="${R}" stroke-width="10" stroke-linejoin="round"/><path d="M100 142 L166 28 H34 Z" fill="#fff"/></svg>`,
+main:`<svg viewBox="0 0 200 200"><rect x="30" y="30" width="140" height="140" transform="rotate(45 100 100)" fill="#fff" stroke="#c9ced8" stroke-width="3"/><rect x="52" y="52" width="96" height="96" transform="rotate(45 100 100)" fill="${Y}"/></svg>`,
+noentry:`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${R}"/><rect x="34" y="84" width="132" height="32" fill="#fff"/></svg>`,
+speed40:ring(`<text x="100" y="124" text-anchor="middle" font-size="68" font-weight="800" fill="${K}" font-family="sans-serif">40</text>`),
+noover:ring(`<g transform="translate(46 78)"><rect width="44" height="26" rx="6" fill="${R}"/><circle cx="10" cy="28" r="6" fill="${K}"/><circle cx="34" cy="28" r="6" fill="${K}"/></g><g transform="translate(110 78)"><rect width="44" height="26" rx="6" fill="${K}"/><circle cx="10" cy="28" r="6" fill="${K}"/><circle cx="34" cy="28" r="6" fill="${K}"/></g>`),
+nopark:`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${R}"/><circle cx="100" cy="100" r="74" fill="${B}"/><path d="M48 48 L152 152" stroke="${R}" stroke-width="18"/></svg>`,
+nostop:`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${R}"/><circle cx="100" cy="100" r="74" fill="${B}"/><path d="M48 48 L152 152 M152 48 L48 152" stroke="${R}" stroke-width="18"/></svg>`,
+right:blue(`<path d="M50 112 H120 V82 L160 104 L120 126 V112" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>`),
+round:blue(`${[0,120,240].map(a=>`<g transform="rotate(${a} 100 100)"><path d="M100 44 A56 56 0 0 1 150 74" fill="none" stroke="#fff" stroke-width="14"/><path d="M160 60 L156 92 L130 76 Z" fill="#fff"/></g>`).join('')}`),
+kids:tri(`<g fill="${K}"><circle cx="86" cy="86" r="9"/><path d="M80 98h14l6 26h-8l-3 22h-8l-2-22h-6z"/><circle cx="116" cy="96" r="8"/><path d="M110 106h12l4 20h-6l-2 18h-7l-1-18h-5z"/></g>`),
+ped:`<svg viewBox="0 0 200 200"><rect x="8" y="8" width="184" height="184" rx="14" fill="${B}"/><path d="M100 26 L176 160 H24 Z" fill="#fff"/><g fill="${K}"><circle cx="104" cy="72" r="10"/><path d="M96 86h16l10 30-8 2-6-16-4 20 14 30h-10l-12-24-10 24H76l14-34 2-22-10 14-7-4z"/></g><path d="M40 150 h120" stroke="${K}" stroke-width="6" stroke-dasharray="12 8"/></svg>`,
+rail:tri(`<g stroke="${K}" stroke-width="8"><path d="M72 146 L72 92 M128 146 L128 92"/></g><path d="M64 92 L136 92 M64 104 L136 104" stroke="${K}" stroke-width="5"/><path d="M78 76 L122 76 L130 62 L70 62Z" fill="${K}"/>`),
+ice:tri(`<g fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round"><path d="M70 140 C90 120 70 100 100 92"/><path d="M130 140 C110 120 130 100 100 92"/></g><rect x="84" y="80" width="32" height="20" rx="5" fill="${K}"/>`),
+warn:tri(`<rect x="93" y="70" width="14" height="50" rx="5" fill="${K}"/><circle cx="100" cy="136" r="8" fill="${K}"/>`),
+triangle:`<svg viewBox="0 0 200 180"><path d="M100 14 L188 166 H12 Z" fill="none" stroke="${R}" stroke-width="18" stroke-linejoin="round"/><path d="M100 50 L156 148 H44 Z" fill="none" stroke="#ff8a3d" stroke-width="6" opacity=".7"/></svg>`,
+redyel:light(1,1,0),flash:light(0,1,0,1),green:light(0,0,1),red:light(1,0,0),
+cop:`<svg viewBox="0 0 200 200"><circle cx="100" cy="46" r="20" fill="#f2c9a0"/><path d="M78 30 h44 l-4 -12 h-36z" fill="${B}"/><rect x="80" y="66" width="40" height="70" rx="8" fill="${B}"/><rect x="20" y="72" width="62" height="14" rx="7" fill="${B}"/><rect x="118" y="72" width="62" height="14" rx="7" fill="${B}"/><rect x="14" y="70" width="18" height="18" rx="4" fill="#fff" stroke="${R}" stroke-width="4"/><rect x="84" y="136" width="14" height="52" fill="#1d2330"/><rect x="102" y="136" width="14" height="52" fill="#1d2330"/><path d="M40 196 h120" stroke="#9aa3b5" stroke-width="4"/></svg>`,
+cross:`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#3a4152"/><rect x="70" width="60" height="200" fill="#555d70"/><rect y="70" width="200" height="60" fill="#555d70"/><rect x="104" y="150" width="20" height="34" rx="5" fill="${B}"/><rect x="150" y="76" width="34" height="20" rx="5" fill="${R}"/><path d="M114 140 v-30" stroke="#fff" stroke-width="4" marker-end="url(#a)"/><text x="160" y="64" font-size="14" fill="#fff" font-family="sans-serif" text-anchor="middle">Б</text><text x="114" y="196" font-size="14" fill="#fff" font-family="sans-serif" text-anchor="middle">Та</text></svg>`,
+car:`<svg viewBox="0 0 220 160"><rect x="0" y="120" width="220" height="40" fill="#3a4152"/><path d="M30 104 L54 62 H150 L182 104 Z" fill="${B}"/><rect x="18" y="100" width="186" height="28" rx="10" fill="${B}"/><path d="M64 70 H104 V98 H54Z M112 70 H146 L170 98 H112Z" fill="#cfe1ff"/><circle cx="60" cy="130" r="16" fill="#1d2330"/><circle cx="164" cy="130" r="16" fill="#1d2330"/><circle cx="60" cy="130" r="6" fill="#9aa3b5"/><circle cx="164" cy="130" r="6" fill="#9aa3b5"/></svg>`,
+aid:`<svg viewBox="0 0 200 200"><rect x="14" y="14" width="172" height="172" rx="24" fill="#fff" stroke="#d7deea" stroke-width="4"/><path d="M80 44h40v36h36v40h-36v36H80v-36H44V80h36z" fill="${R}"/></svg>`,
+alc:ring(`<path d="M80 60h40l-4 44a16 16 0 0 1-32 0z M100 120v26M84 148h32" fill="none" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M84 84h32l-2 20a14 14 0 0 1-28 0z" fill="#d68a1e"/><path d="M46 46 L154 154" stroke="${R}" stroke-width="14"/>`)
+};
+Object.assign(SG,{
+yellow:light(0,1,0),
+novehicle:ring(''),
+noleft:ring(`<path d="M128 140 V96 H78" fill="none" stroke="${K}" stroke-width="14"/><path d="M60 96 L86 74 V118Z" fill="${K}"/><path d="M48 48 L152 152" stroke="${R}" stroke-width="14"/>`),
+nouturn:ring(`<path d="M120 146 V90 a22 22 0 0 0 -44 0 V118" fill="none" stroke="${K}" stroke-width="13"/><path d="M60 112 L92 112 L76 140Z" fill="${K}"/><path d="M48 48 L152 152" stroke="${R}" stroke-width="14"/>`),
+nohorn:ring(`<path d="M60 86 h20 l36 -22 v72 l-36 -22 h-20z" fill="${K}"/><path d="M126 80 q14 20 0 40" fill="none" stroke="${K}" stroke-width="7"/><path d="M48 48 L152 152" stroke="${R}" stroke-width="14"/>`),
+straight:blue(`<path d="M100 160 V70" stroke="#fff" stroke-width="18"/><path d="M68 80 L100 40 L132 80Z" fill="#fff"/>`),
+min30:blue(`<text x="100" y="124" text-anchor="middle" font-size="68" font-weight="800" fill="#fff" font-family="sans-serif">30</text>`),
+oneway:`<svg viewBox="0 0 200 200"><rect x="8" y="8" width="184" height="184" rx="14" fill="${B}"/><path d="M100 168 V72" stroke="#fff" stroke-width="22"/><path d="M60 82 L100 32 L140 82Z" fill="#fff"/></svg>`,
+park:`<svg viewBox="0 0 200 200"><rect x="8" y="8" width="184" height="184" rx="14" fill="${B}"/><text x="100" y="146" text-anchor="middle" font-size="130" font-weight="800" fill="#fff" font-family="sans-serif">P</text></svg>`,
+bend:tri(`<path d="M86 150 V122 q0 -22 22 -32 q14 -6 14 -20" fill="none" stroke="${K}" stroke-width="12"/>`),
+narrow:tri(`<path d="M74 150 V120 L88 96 V72 M126 150 V120 L112 96 V72" fill="none" stroke="${K}" stroke-width="10"/>`),
+work:tri(`<circle cx="94" cy="78" r="9" fill="${K}"/><path d="M84 92 l20 4 l10 26 l-8 2 l-8 -16 l-6 18 l10 26 h-10 l-10 -24 l-8 24 h-10 l12 -32z M114 104 l22 36 h-28z" fill="${K}"/>`),
+hump:tri(`<path d="M50 146 H70 Q100 96 130 146 H150" fill="${K}"/>`),
+night:`<svg viewBox="0 0 200 200"><rect x="8" y="8" width="184" height="184" rx="24" fill="#13203d"/><circle cx="146" cy="56" r="20" fill="#ffe9a8"/><path d="M28 136 h64 l12 -20 h-64z" fill="${B}"/><circle cx="96" cy="124" r="8" fill="${Y}"/><path d="M104 118 L188 96 V156 L104 130Z" fill="${Y}" opacity=".45"/><rect x="8" y="156" width="184" height="36" fill="#2a3142"/></svg>`,
+phone:`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${R}"/><circle cx="100" cy="100" r="74" fill="#fff"/><rect x="74" y="46" width="52" height="100" rx="10" fill="${K}"/><rect x="80" y="56" width="40" height="72" rx="3" fill="#9ec3ff"/><path d="M48 48 L152 152" stroke="${R}" stroke-width="14"/></svg>`,
+crash:`<svg viewBox="0 0 220 160"><rect y="120" width="220" height="40" fill="#3a4152"/><path d="M8 104 L26 72 H90 L110 104Z" fill="${B}"/><rect x="2" y="100" width="114" height="24" rx="8" fill="${B}"/><path d="M118 100 L136 70 H196 L214 100Z" fill="${R}" transform="rotate(-8 166 100)"/><rect x="112" y="98" width="104" height="24" rx="8" fill="${R}" transform="rotate(-8 166 100)"/><path d="M104 60 l8 18 l10 -14 l2 18 l14 -6 l-8 14" fill="none" stroke="${Y}" stroke-width="5"/><circle cx="30" cy="126" r="12" fill="#1d2330"/><circle cx="92" cy="126" r="12" fill="#1d2330"/></svg>`,
+snow:`<svg viewBox="0 0 200 200"><rect x="8" y="8" width="184" height="184" rx="24" fill="#dfeaf7"/>${[0,60,120].map(a=>`<g transform="rotate(${a} 100 100)" stroke="${B}" stroke-width="10" stroke-linecap="round"><path d="M100 36 V164"/><path d="M84 52 L100 68 L116 52 M84 148 L100 132 L116 148" fill="none"/></g>`).join('')}</svg>`
+});
+
+const vcar=(x,y,r,col,l)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-17" width="20" height="34" rx="5" fill="${col}" stroke="#fff" stroke-width="2"/><rect x="-7" y="-10" width="14" height="8" rx="2" fill="#cfe1ff"/>${l?`<text x="0" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="sans-serif" transform="rotate(${-r} 0 7)">${l}</text>`:''}</g>`;
+const arr=(d,col)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="7 5" marker-end="url(#ah${col.slice(1)})"/><defs><marker id="ah${col.slice(1)}" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="${col}"/></marker></defs>`;
+const mini=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(.13)">${SG[k].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
+const scene=(inner,t)=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="14" fill="#8bc27a"/>${t?'<rect x="0" y="70" width="200" height="60" fill="#5a6172"/><rect x="70" y="100" width="60" height="100" fill="#5a6172"/><path d="M0 100H200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/><path d="M100 130V200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>':'<rect x="70" width="60" height="200" fill="#5a6172"/><rect y="70" width="200" height="60" fill="#5a6172"/><path d="M100 0V68M100 132V200M0 100H68M132 100H200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>'}${inner}</svg>`;
+const B2='#0b5cd5',R2='#d6232c',G2='#f0a500';
+Object.assign(SG,{
+x_right:scene(vcar(115,165,0,B2,'Та')+vcar(168,85,-90,R2,'Б')+arr('M115 145V40',B2)+arr('M150 85H35',R2)),
+x_left:scene(vcar(115,165,0,B2,'Та')+vcar(85,35,180,R2,'Б')+arr('M115 145V100Q115 85 100 85H40',B2)+arr('M85 55V165',R2)),
+x_main:scene(vcar(115,165,0,B2,'Та')+vcar(168,85,-90,R2,'Б')+arr('M115 145V40',B2)+arr('M150 85H35',R2)+mini(140,140,'main')+mini(140,34,'yield')),
+x_ped:scene('<g fill="#fff">'+[0,1,2,3,4].map(n=>`<rect x="${136+n*0}" y="${72+n*12}" width="16" height="7"/>`).join('')+'</g>'+vcar(115,165,0,B2,'Та')+arr('M115 145Q115 115 160 115H192',B2)+'<circle cx="144" cy="96" r="7" fill="#f2c9a0"/><rect x="139" y="103" width="10" height="16" rx="3" fill="#d6232c"/>'),
+x_yard:`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="14" fill="#8bc27a"/><rect y="40" width="200" height="60" fill="#5a6172"/><path d="M0 70H200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/><rect x="84" y="100" width="36" height="100" fill="#9aa0ab"/><rect x="20" y="140" width="50" height="46" fill="#c9b79c"/><rect x="134" y="140" width="50" height="46" fill="#c9b79c"/>${vcar(102,150,0,B2,'Та')+vcar(40,85,90,R2,'Б')+arr('M102 130V88Q102 85 120 85H190',B2)+arr('M58 85H190',R2)}</svg>`,
+x_green:scene(vcar(115,165,0,B2,'Та')+vcar(85,35,180,R2,'Б')+arr('M115 145V100Q115 85 100 85H40',B2)+arr('M85 55V165',R2)+`<g transform="translate(140 140)"><rect width="16" height="40" rx="4" fill="#1d2330"/><circle cx="8" cy="9" r="5" fill="#4a2326"/><circle cx="8" cy="20" r="5" fill="#4a4020"/><circle cx="8" cy="31" r="5" fill="#1fbf62"/></g>`)
+});
+const Q=[
+['Тэмдэг','stop','Энэ тэмдгийн өмнө жолооч юу хийх ёстой вэ?',['Хурдаа сааруулаад зам чөлөөтэй бол зогсолгүй өнгөрнө','Стоп шугам (эсвэл уулзварын зах) дээр заавал бүрэн зогсоод зам тавьж өгнө','Зөвхөн шөнө зогсоно'],1,'«ЗОГС» тэмдэг байвал хөдөлгөөн байгаа эсэхээс үл хамааран заавал бүрэн зогсоно. Дараа нь давуу эрхтэй хэрэгсэлд зам тавьж өгөөд хөдөлнө. Удаашраад өнгөрөх нь зөрчил.'],
+['Тэмдэг','yield','Урвуу гурвалжин тэмдэг юуг заадаг вэ?',['Гол зам','Зам тавьж өг: огтлолцох замаар явж буй хэрэгсэлд зам тавина','Аюултай эргэлт'],1,'Орой нь доошоо харсан гурвалжин бол «Зам тавьж өг». Шаардлагатай бол зогсож, гол замаар явж буй хэрэгсэлд давуу эрх олгоно. Анхааруулах тэмдгүүдийн орой дээшээ харсан байдаг.'],
+['Тэмдэг','main','Шар ромб тэмдэг юу гэсэн утгатай вэ?',['Гол зам: уулзварт танд давуу эрх олгоно','Зогсоолын газар','Замын засвар'],0,'Шар ромб нь «Гол зам». Тэмдэгтэй замаар явж буй та тохируулаагүй уулзварт давуу эрхтэй, хажуугийн замаас гарч ирэгч танд зам тавина.'],
+['Тэмдэг','noentry','Улаан дугуй дотор цагаан хөндлөн зураастай тэмдэг юу вэ?',['Зогсохыг хориглоно','Орохыг хориглоно','Хөдөлгөөнийг бүх төрлөөр хориглоно'],1,'«Орохыг хориглоно». Ихэвчлэн нэг чигийн замын эсрэг талаас оруулахгүйн тулд тавина. Бүх хэрэгслийг хориглох тэмдэг нь цагаан хоосон дугуй байдаг.'],
+['Тэмдэг','novehicle','Улаан хүрээтэй, дотроо хоосон цагаан дугуй тэмдэг юуг заадаг вэ?',['Хөдөлгөөнийг хориглоно: бүх тээврийн хэрэгслийг','Зөвхөн ачааны машиныг хориглоно','Замын төгсгөл'],0,'Дотор нь юу ч зураагүй улаан хүрээтэй дугуй бол бүх тээврийн хэрэгслийн хөдөлгөөнийг хориглоно. Харин хөндлөн цагаан зураастай улаан дугуй нь «Орохыг хориглоно».'],
+['Тэмдэг','speed40','Энэ тэмдгийн дараа ямар хурдтай явж болох вэ?',['Яг 40 км/ц-аас доошгүй','40 км/ц-аас хэтрэхгүй','40 км/ц-аас бага бол торгууль'],1,'Улаан хүрээтэй дугуй тэмдэг хориглодог. Тоо нь хурдны дээд хязгаар. Доод хязгаарыг цэнхэр дугуй тэмдгээр заадаг.'],
+['Тэмдэг','min30','Цэнхэр дугуй дотор «30» гэж бичсэн тэмдэг юу вэ?',['Хурдны дээд хязгаар 30','Хурдны доод хязгаар: 30 км/ц-аас багагүй хурдтай явна','Зай 30 м'],1,'Цэнхэр дугуй нь заавал биелүүлэх тэмдэг. Тоо нь хамгийн бага хурдыг заана. Дээд хязгаар улаан хүрээтэй байдаг.'],
+['Тэмдэг','noover','Энэ тэмдэг юуг хориглодог вэ?',['Гүйцэж түрүүлэхийг','Ачааны машин орохыг','Эсрэг урсгалтай зөрөхийг'],0,'Улаан ба хар машинтай тэмдэг бол «Гүйцэж түрүүлэхийг хориглоно». Тэмдгийн үйлчлэх хэсэгт бусад хэрэгслийг зүүн талаас гүйцэж болохгүй.'],
+['Тэмдэг','nopark','Цэнхэр дэвсгэр дээр нэг налуу улаан зураас юуг заадаг вэ?',['Зогсохыг хориглоно','Зогсоол хийхийг хориглоно, богино зогсолт болно','Эргэхийг хориглоно'],1,'Нэг зураас — «Зогсоол хийхийг хориглоно»: хүн буулгах, суулгах богино зогсолт хийж болно. Хоёр зураас (X) бол огт зогсож болохгүй.'],
+['Тэмдэг','nostop','Цэнхэр дэвсгэр дээр X хэлбэрийн улаан зураас юу гэсэн үг вэ?',['Зогсохыг хориглоно','Зогсоол хийхийг хориглоно, зогсож болно','Уулзвар'],0,'X хэлбэртэй бол «Зогсохыг хориглоно»: зорчигч буулгах зорилгоор ч зогсож болохгүй.'],
+['Тэмдэг','noleft','Энэ тэмдэг юуг хориглож байна вэ?',['Баруун тийш эргэхийг','Зүүн тийш эргэхийг','Буцаж эргэхийг'],1,'Зүүн тийш сумтай, налуу улаан зураастай тэмдэг — «Зүүн тийш эргэхийг хориглоно». Энэ тэмдэг буцаж эргэхийг хориглодоггүй, тусдаа тэмдэг байдаг.'],
+['Тэмдэг','nouturn','U хэлбэрийн сумтай хориглох тэмдэг юу вэ?',['Буцаж эргэхийг хориглоно','Зүүн тийш эргэхийг хориглоно','Тойрог хөдөлгөөн'],0,'«Буцаж эргэхийг хориглоно». Энэ тэмдэгтэй уулзварт зүүн тийш эргэж болох ч буцаж эргэж болохгүй.'],
+['Тэмдэг','nohorn','Энэ тэмдэг юуг хориглоно вэ?',['Дуут дохио өгөхийг','Радио сонсохыг','Ачаа ачихыг'],0,'«Дуут дохио өгөхийг хориглоно». Зөвхөн ослоос урьдчилан сэргийлэх зайлшгүй үед дуут дохио хэрэглэж болно.'],
+['Тэмдэг','right','Цэнхэр дугуй дотор баруун тийш заасан сум юу вэ?',['Баруун тийш эргэхийг санал болгоно','Зөвхөн баруун тийш явна','Баруун тийш эргэхийг хориглоно'],1,'Цэнхэр дугуй тэмдэг заавал биелүүлэх журмыг заадаг: сумаар заасан чиглэлд л явна.'],
+['Тэмдэг','straight','Цэнхэр дугуй дотор дээш заасан сум юу вэ?',['Зөвхөн шулуун явна','Нэг чигийн зам','Гол зам'],0,'Цэнхэр дугуй сумтай тэмдэг «Зөвхөн шулуун явах». Нэг чигийн зам дөрвөлжин цэнхэр хавтан дээр сумтай байдаг.'],
+['Тэмдэг','oneway','Цэнхэр дөрвөлжин хавтан дээрх цагаан том сум юу вэ?',['Зөвхөн шулуун явна','Нэг чигийн зам: бүх хэрэгсэл нэг чиглэлд явна','Гарц'],1,'Дөрвөлжин цэнхэр хавтан нь мэдээллийн тэмдэг. Энд «Нэг чигийн зам» — эсрэг урсгал байхгүй. Ийм замд гүйцэх, эргэхдээ ч сумын чиглэлээр явна.'],
+['Тэмдэг','round','Энэ тэмдэг юуг заадаг вэ?',['Тойрог хөдөлгөөнтэй уулзвар','Буцаж эргэх газар','Зам засвар'],0,'«Тойрог хөдөлгөөн». Тойрог дээр сумын чиглэлээр (цагийн зүүний эсрэг) хөдөлнө. Тойргоос гарахдаа баруун эргэх дохио өгнө.'],
+['Тэмдэг','park','Цэнхэр хавтан дээрх «P» үсэг юу вэ?',['Цагдаагийн пост','Зогсоол: тээврийн хэрэгсэл зогсоох газар','Төлбөртэй зам'],1,'«P» бол зогсоолын тэмдэг. Нэмэлт хавтангаар цаг, хэрэгслийн төрлийг хязгаарлаж болно.'],
+['Тэмдэг','kids','Энэ тэмдгийг хараад юу хийх вэ?',['Хурдаа сааруулж анхааралтай явна','Тоглоомын талбай руу эргэнэ','Дуут дохио өгнө'],0,'Улаан хүрээтэй гурвалжин нь анхааруулах тэмдэг. «Хүүхэд» — сургууль, цэцэрлэгийн ойр. Хүүхэд гэнэт гарч ирж болзошгүй тул зогсоход бэлэн явна.'],
+['Тэмдэг','ped','Явган хүний гарцаар хүн гарч байхад жолооч юу хийх вэ?',['Хүний ард гарч амжвал явна','Зогсож, явган зорчигчийг бүрэн гаргаж өгнө','Дуут дохио өгөөд өнгөрнө'],1,'Тохируулаагүй гарцад явган зорчигч давуу эрхтэй. Хурдаа сааруулж, шаардлагатай бол зогсоод гаргаж өгнө.'],
+['Тэмдэг','rail','Энэ тэмдэг юуг анхааруулдаг вэ?',['Хаалтгүй төмөр замын гарам','Хаалттай төмөр замын гарам','Гүүр'],1,'Хашаа зурагтай гурвалжин — «Хаалттай төмөр замын гарам». Хаалт буух эсвэл улаан гэрэл анивчиж эхэлмэгц гарамд орохыг хориглоно.'],
+['Тэмдэг','warn','Анхаарлын тэмдэг (!) юуг заадаг вэ?',['Бусад аюул: тусгай тэмдгээр заагаагүй аюул','Түргэн тусламж','Мэдээллийн цэг'],0,'Бусад тэмдгээр тусгайлан заагаагүй аюулыг анхааруулна. Ихэвчлэн доор нь нэмэлт тайлбар хавтан байдаг.'],
+['Тэмдэг','bend','Энэ тэмдэг юуг анхааруулж байна вэ?',['Аюултай эргэлтүүд: эхлээд баруун, дараа нь зүүн','Замын нарийсал','Гулгаа зам'],0,'Муруй сумтай гурвалжин нь аюултай эргэлтийг анхааруулна. Эргэлтэд орохоос өмнө хурдаа хасна, эргэлт дотор огцом тоормослохгүй.'],
+['Тэмдэг','narrow','Хоёр тал нь нарийссан зурагтай тэмдэг юу вэ?',['Гүүр','Замын нарийсал','Нэг чигийн зам'],1,'«Замын нарийсал». Эсрэг ирж буй хэрэгсэлтэй зөрөхөд хүндрэлтэй тул хурдаа сааруулж, шаардлагатай бол зам тавина.'],
+['Тэмдэг','work','Хүрзтэй хүн зурсан гурвалжин юу вэ?',['Явган хүний зам','Замын засвар','Хүүхэд'],1,'«Замын засвар». Ажилчид, техник, нүхтэй хэсэг байж болзошгүй тул хурдаа сааруулж, түр тэмдэг, дохиог дагана.'],
+['Тэмдэг','hump','Энэ тэмдэг юуг анхааруулдаг вэ?',['Хурд сааруулах овойлт','Өгсүүр','Гүүр'],0,'«Хурд сааруулах овойлт». Овойлтоос өмнө хурдаа хасна, эс тэгвээс явах эд анги гэмтэнэ, жолоодлого алдана.'],
+['Тэмдэг','ice','Гулгаа замын тэмдэг харвал хамгийн зөв үйлдэл аль вэ?',['Хурдаа сааруулж, огцом тоормос, огцом эргэлтээс зайлсхийнэ','Хурдаа нэмж хурдан өнгөрнө','Араа сул болгоно'],0,'Гулгаа замд тоормосны зам хэд дахин уртсана. Урьдчилан хурдаа хасаж, зайгаа уртасгаж, жолоо, тоормосоо зөөлөн хэрэглэнэ.'],
+['Гэрлэн дохио','redyel','Улаан, шар гэрэл зэрэг асвал?',['Явж болно','Хөдлөхөд бэлтгэнэ, ногоон асахаас өмнө хөдлөхгүй','Яаралтай зогсоно'],1,'Улаан + шар нь удахгүй ногоон асна гэсэн дохио. Хөдлөх эрх зөвхөн ногоон гэрлээр гарна.'],
+['Гэрлэн дохио','flash','Шар гэрэл анивчиж байвал уулзвар ямар болох вэ?',['Хаалттай','Тохируулаагүй уулзвар: тэмдэг, давуу эрхийн журмыг баримтална','Зөвхөн нийтийн тээвэр явна'],1,'Анивчсан шар нь гэрлэн дохио тохируулахгүй байна гэсэн үг. Замын тэмдэг ба давуу эрхийн журмаар зорчино.'],
+['Гэрлэн дохио','green','Ногоон асахад уулзвар дотор өмнөх урсгалын машин үлдсэн байвал?',['Шууд хөдөлнө','Уулзвараас гарч дуусаагүй хэрэгсэлд зам тавьж өгнө','Дуут дохиогоор шахна'],1,'Ногоон ассан ч уулзвар дотор үлдсэн хэрэгсэл, гарцыг дуусгаагүй явган хүнд эхлээд зам тавьж өгнө.'],
+['Гэрлэн дохио','red','Улаан гэрэлтэй үед зохицуулагч танд явах дохио өгвөл?',['Гэрлэн дохиог даган зогсоно','Зохицуулагчийн дохиог биелүүлж явна','Аль нь ч хамаагүй'],1,'Зохицуулагчийн дохио гэрлэн дохио, замын тэмдгээс давуу.'],
+['Гэрлэн дохио','yellow','Шар гэрэл асах үед та стоп шугам руу маш ойртсон, огцом тоормослохгүйгээр зогсож чадахгүй бол?',['Яаралтай тоормослоно','Уулзварыг болгоомжтой нэвтэрч гарна','Буцаж ухарна'],1,'Шар гэрэл хөдөлгөөнийг хориглоно. Гэхдээ огцом тоормосгүйгээр зогсож чадахгүй бол цааш нэвтэрч болно. Ард яваа машин мөргөхөөс сэргийлсэн журам.'],
+['Гэрлэн дохио','red','Улаан гэрэл дээр нэмэлт хэсгийн ногоон сум асвал?',['Сумын чиглэлд явж болно, бусад чиглэлээс ирэгчид зам тавина','Явж болохгүй','Бүх чиглэлд явж болно'],0,'Нэмэлт хэсгийн сум асвал зөвхөн тэр чиглэлд явна. Энэ үед бусад чиглэлээс ирж буй хэрэгсэл, явган хүнд зам тавина.'],
+['Давуу эрх','cop','Зохицуулагч гараа хоёр тийш дэлгэсэн. Та түүний хажуу талаас ирж байвал?',['Зогсоно','Шулуун болон баруун тийш явж болно','Зөвхөн зүүн тийш'],1,'Гараа дэлгэсэн эсвэл буулгасан үед хажуу талаас ирэгч шулуун болон баруун тийш явна. Цээж, нуруу талаас ирэгч зогсоно.'],
+['Давуу эрх','cop','Зохицуулагч гараа дээш өргөвөл?',['Бүх чиглэлд хөдөлгөөнийг хориглоно','Зөвхөн явган хүн явна','Шулуун явна'],0,'Гараа дээш өргөсөн нь шар гэрэлтэй адил: бүх хэрэгсэл, явган хүний хөдөлгөөнийг хориглоно. Уулзвар дотор байгаа хүмүүс гарч дуусгана.'],
+['Давуу эрх','cop','Зохицуулагч таны зүг цээжээрээ харж, баруун гараа урагш сунгасан. Та яах вэ?',['Шулуун явна','Зөвхөн баруун тийш эргэж болно','Зогсоно'],1,'Цээж талаас нь ирэгч баруун гарыг урагш сунгасан үед зөвхөн баруун тийш явна. Нуруу ба баруун гарын талаас ирэгч зогсоно.'],
+['Давуу эрх','x_right','Тэмдэг, гэрэлгүй тэгш эрхтэй уулзвар. Хэн түрүүлж явах вэ?',['Та','Б машин: баруун талаас ирэгчид зам тавина','Хурдан нь'],1,'Тэгш эрхтэй уулзварт «баруун гарын дүрэм» үйлчилнэ: баруун талаас ирж буй хэрэгсэлд зам тавина.'],
+['Давуу эрх','x_left','Та зүүн тийш эргэнэ, Б эсрэгээс шулуун явна. Хэн түрүүлэх вэ?',['Та, учир нь дохио өгсөн','Б: эсрэгээс шулуун явж буй машин','Аль нь түрүүлж ирсэн'],1,'Зүүн тийш эргэх (эсвэл буцах) хэрэгсэл эсрэгээс шулуун, баруун тийш явж буй хэрэгсэлд зам тавьж өгнө.'],
+['Давуу эрх','main','Гол замаас хажуугийн зам руу эргэхэд гол зам өөрөө эргэж байвал?',['Гол замаар явж буй хэрэгслүүд хоорондоо баруун гарын дүрмээр явна','Хажуугийн замынх түрүүлнэ','Үргэлж та түрүүлнэ'],0,'Гол зам уулзварт эргэж байвал (нэмэлт хавтангаар зурсан) гол замаар явж буй хэрэгслүүд хоорондоо тэгш эрхтэй уулзварын журмаар зорчино.'],
+['Давуу эрх','car','Тусгай дохиотой (цэнхэр, улаан анивчдаг гэрэл, дуут дохио) машин араас ирвэл?',['Хурдаа нэмнэ','Баруун тийш шилжиж, шаардлагатай бол зогсож зам тавина','Эгнээгээ солихгүй явна'],1,'Түргэн тусламж, гал, цагдаагийн машинд саадгүй зам гаргах үүрэгтэй. Аюулгүйгээр баруун тийш шилжинэ.'],
+['Давуу эрх','car','Эгнээ солих үед хажуу эгнээнд машин явж байвал?',['Эгнээ солих хүн тэр эгнээгээр явж буй хэрэгсэлд зам тавина','Дохио өгсөн бол эрх танд','Том машин түрүүлнэ'],0,'Эгнээ солихдоо тэр эгнээгээр явж буй хэрэгсэлд зам тавина. Дохио өгөх нь давуу эрх олгодоггүй.'],
+['Давуу эрх','ped','Баруун тийш эргэж байхад таны орох замыг явган хүн гарч байвал?',['Явган хүнд зам тавина','Та түрүүлнэ, танд ногоон гэрэл байна','Дуут дохио өгнө'],0,'Эргэх үед таны орох замыг гарч буй явган зорчигч, дугуйчинд зам тавина, гэрэл ногоон байсан ч.'],
+['Давуу эрх','ped','Цагаан таягтай хараагүй хүн замын хажуугаар гарах гэж байвал?',['Хурдаа сааруулж, шаардлагатай бол зогсож зам тавина','Дуут дохиогоор анхааруулна','Ямар ч өөрчлөлтгүй'],0,'Цагаан таягтай хараагүй хүн хаанаас ч замыг гарч байсан жолооч зогсож, зам тавьж өгөх үүрэгтэй.'],
+['Давуу эрх','x_main','Таны замд «Гол зам», Б-ийн замд «Зам тавьж өг» тэмдэг байна. Хэн түрүүлэх вэ?',['Б, баруун талаас ирж байгаа учир','Та: гол замаар явж байгаа','Хоёулаа зэрэг'],1,'Тэмдэгтэй уулзварт баруун гарын дүрэм үйлчлэхгүй. Гол замаар явж буй та түрүүлнэ, «Зам тавьж өг» тэмдэгтэй Б зогсож хүлээнэ.'],
+['Давуу эрх','x_ped','Та баруун тийш эргэж байна. Таны орох замын гарцаар явган хүн гарч байна. Юу хийх вэ?',['Явган хүнийг гаргаж өгөөд эргэнэ','Хурдан эргэж амжина','Дуут дохио өгнө'],0,'Эргэхдээ таны орох замын гарцаар гарч буй явган зорчигчид зам тавина. Тэд гарч дуусахыг хүлээгээд эргэнэ.'],
+['Давуу эрх','x_yard','Та хашаанаас (орон сууцны хорооллоос) зам руу гарч байна. Хэн түрүүлэх вэ?',['Та, баруун талаас гарч байгаа учир','Б: зам дээр явж буй бүх хэрэгсэл, явган хүн','Хурдан нь'],1,'Хашаа, зогсоол, хажуугийн талбайгаас зам руу гарч буй жолооч зам дээр явж буй бүх хэрэгсэл, явган хүнд зам тавина.'],
+['Давуу эрх','x_green','Ногоон гэрэл асаж байна. Та зүүн тийш эргэх гэж байхад Б эсрэгээс шулуун ирж байна. Яах вэ?',['Ногоон байгаа тул шууд эргэнэ','Уулзвар руу орж зогсоод Б-г өнгөрөөгөөд эргэнэ','Ухарна'],1,'Ногоон гэрлээр зүүн тийш эргэх үед ч эсрэгээс шулуун ирж буй хэрэгсэлд зам тавина. Уулзварт орж хүлээгээд, зам чөлөөтэй болмогц эргэнэ.'],
+['Хурд ба зай','car','Суурин газрын гаднах замд суудлын машины дээд хурд (тэмдэггүй)?',['60 км/ц','80 км/ц','120 км/ц'],1,'Дүрмийн 12.4: суурин газарт 60, суурин газрын гадна 80, тууш замд 100 км/ц-аас хэтрүүлэхийг хориглоно.'],
+['Хурд ба зай','car','Тууш замд хурдны дээд хязгаар (тэмдэггүй)?',['80 км/ц','100 км/ц','130 км/ц'],1,'Дүрмийн 12.4-т тууш замд 100 км/ц-аас хэтрүүлэхийг хориглосон. Тэмдгээр бага хурд тогтоосон бол тэмдгийг дагана.'],
+['Хурд ба зай','car','Суурин газарт суудлын машины хурдны дээд хязгаар (тэмдэггүй үед)?',['40 км/ц','60 км/ц','80 км/ц'],1,'Суурин газарт тэмдгээр өөрөөр заагаагүй бол 60 км/ц-аас хэтрүүлэхгүй.'],
+['Хурд ба зай','ice','Хурдыг сонгохдоо юуг харгалзах ёстой вэ?',['Зөвхөн тэмдгийн хязгаарыг','Замын нөхцөл, үзэгдэх орчин, ачаа, хөдөлгөөний эрчмийг','Бусад машины хурдыг'],1,'Хязгаар бол дээд хэмжээ. Цас, мөс, манан, шөнө зэрэгт хурдаа хасаж, зогсоож чадахуйц хурдтай явна.'],
+['Хурд ба зай','car','Урдах машинаас ямар зай барих вэ?',['Аль болох ойр, урсгалыг саатуулахгүйн тулд','Урдах машин гэнэт зогсоход мөргөхгүй зогсох хүрэлцээтэй зай','Яг 2 м'],1,'Хурд их, зам гулгаа байх тусам зай урт байх ёстой. Энгийн арга: урдах машин тэмдэг өнгөрөхөд 2 хүртэл тоолоод хүрэхгүй бол зай хангалттай.'],
+['Хурд ба зай','snow','Хурд 2 дахин нэмэгдвэл тоормосны зам ойролцоогоор?',['2 дахин уртсана','4 дахин уртсана','Өөрчлөгдөхгүй'],1,'Тоормосны зам хурдны квадраттай пропорциональ: хурд 2 дахин ихсэхэд зам ~4 дахин уртсана. Тиймээс бага зэрэг хурд нэмэх нь ч их аюултай.'],
+['Хурд ба зай','car','Таныг өөр машин гүйцэж түрүүлж байхад та юу хийх ёстой вэ?',['Хурдаа нэмэхгүй, гүйцэгчид саад хийхгүй','Хурдаа нэмж гүйцүүлэхгүй','Дуут дохио өгнө'],0,'Таныг гүйцэж байхад хурдаа нэмэх эсвэл өөр аргаар саад хийхийг хориглоно. Гүйцэгчид аюулгүй дуусгах боломж олгоно.'],
+['Гүйцэх ба маневр','noover','Гүйцэж түрүүлэхийг хаана хориглодог вэ?',['Явган гарц, уулзвар, төмөр замын гарам, үзэгдэх орчин хязгаарлагдмал эргэлт, өгсүүрийн орой','Шулуун зам дээр','Хоёр эгнээтэй замд'],0,'Харагдах орчин хангалтгүй, явган зорчигч, хөндлөн урсгалтай газарт гүйцэж түрүүлэхийг хориглоно.'],
+['Гүйцэх ба маневр','car','Гүйцэж түрүүлэх нь аль талаас явагддаг вэ?',['Баруун талаас','Зүүн талаас','Аль ч талаас'],1,'Баруун гартай хөдөлгөөнд гүйцэж түрүүлэх нь зүүн талаас хийгдэнэ. Зүүн тийш эргэхээр зогссон машиныг л баруун талаас нь гүйцэж болно.'],
+['Гүйцэх ба маневр','car','Маневр (эгнээ солих, эргэх) хийхээс өмнө?',['Эргэх дохиог урьдчилан өгч, толиор шалгаж, аюулгүй эсэхийг нягтална','Эргэх үедээ дохио асаана','Дохио шаардлагагүй'],0,'Дохиог маневрын өмнө хангалттай эрт өгч, дуустал асаалттай байлгана. Дохио өгсөн нь давуу эрх олгодоггүй.'],
+['Гүйцэх ба маневр','nouturn','Буцаж эргэхийг хаана хориглодог вэ?',['Явган гарц, гүүр, хонгил, үзэгдэх орчин 100 м-ээс бага газар','Уулзварт','Хаана ч хориглохгүй'],0,'Явган гарц, гүүр, гарам, хонгил болон харагдах орчин хязгаарлагдмал газар буцаж эргэхийг хориглоно.'],
+['Гүйцэх ба маневр','car','Ухрахыг хаана хориглодог вэ?',['Уулзвар, явган хүний гарц, төмөр замын гарам дээр','Зогсоолд','Хашаанд'],0,'Уулзвар, гарц, гарам, гүүр, хонгилд ухрахыг хориглоно. Ухрахдаа ард юу байгааг шалгаж, шаардлагатай бол бусдын тусламж авна.'],
+['Гүйцэх ба маневр','car','Зүүн тийш эргэхээр уулзвар руу ойртохдоо аль эгнээнд орох вэ?',['Хамгийн зүүн эгнээнд','Хамгийн баруун эгнээнд','Аль ч эгнээнд'],0,'Зүүн тийш эргэх, буцах бол замын хамгийн зүүн эгнээнд, баруун тийш эргэх бол хамгийн баруун эгнээнд урьдчилан шилжинэ. Буруу эгнээ сонгох нь алдаа.'],
+['Зогсох','nostop','Явган хүний гарц дээр зогсож болох уу?',['Богино хугацаагаар болно','Үгүй: гарц дээр болон түүний ойр зогсохыг хориглоно','Шөнө болно'],1,'Гарц дээр, түүний ойр зогссон машин явган хүнийг жолоочоос далдалж, ослын шалтгаан болдог тул хориглоно. Зайг дүрмийн номоос шалгаарай.'],
+['Зогсох','park','Зогсоол хийсний дараа жолооч машинаас буухдаа?',['Хөдөлгүүр унтрааж, гар тоормос татаж, машинаа өөрөө хөдлөхгүй болгоно','Асаалттай орхино','Хаалгаа онгорхой орхино'],0,'Машин өөрөө хөдлөхгүй, бусдад саад болохгүй байдлаар зогсооно. Налуу газар дугуйг замын хашлага руу эргүүлнэ.'],
+['Зогсох','car','Хаалга онгойлгохоос өмнө?',['Ард, хажуугаас машин, дугуйчин ирж байгаа эсэхийг шалгана','Шууд онгойлгоно','Дохио өгнө'],0,'Хаалга онгойлгох нь бусдад саад, аюул учруулах ёсгүй. Толь болон мөрөн дээгүүрээ харж шалгана.'],
+['Зогсох','triangle','Машин эвдэрч зам дээр зогсвол гурвалжин тэмдгийг хаана тавих вэ?',['Машины хажууд','Суурин газарт 15 м, гадна 30 м-ээс багагүй зайд ард','Машины урд'],1,'Ослын гэрэл асааж, гурвалжинг суурин газарт 15 м-ээс, гадна 30 м-ээс багагүй зайд ард тавина.'],
+['Зогсох','rail','Төмөр замын гарамд хаалт буухаар эхэлсэн байвал?',['Хурдан гарч амжина','Хаалт эсвэл стоп шугамын өмнө зогсоно','Хаалтыг тойрно'],1,'Хаалт буух, улаан гэрэл анивчих, дуут дохио гарах үед гарамд орохыг хориглоно. Хаалтыг тойрох нь маш хүнд зөрчил.'],
+['Зогсох','rail','Гарам дээр машин эвдэрч зогсвол юуны түрүүнд?',['Зорчигчдыг буулгаж, гарамыг чөлөөлөх арга хэмжээ авна','Галт тэрэг хүлээнэ','Машинд суугаад тусламж хүлээнэ'],0,'Хүмүүсийг нэн даруй буулгаж аюулгүй газар гаргана. Боломжтой бол машинаа түлхэж гарамаас гаргаж, галт тэрэг ирэхэд дохио өгнө.'],
+['Гэрэл ба дохио','night','Шөнө эсрэгээс машин ирж байхад гэрлээ яах вэ?',['Холын гэрлээ асаасан хэвээр','Ойрын гэрэлд шилжүүлнэ','Гэрлээ унтраана'],1,'Холын гэрэл эсрэг жолоочийг гялбаадаг. Эсрэг хэрэгсэл ойртохоос өмнө хангалттай эрт ойрын гэрэлд шилжинэ.'],
+['Гэрэл ба дохио','night','Эсрэг машины гэрэлд гялбаавал?',['Ослын гэрэл асааж, эгнээгээ солихгүй хурдаа хасна, шаардлагатай бол зогсоно','Холын гэрлээр хариу гялбаана','Хурдаа нэмнэ'],0,'Гялбаавал хэдэн секунд юу ч харахгүй. Эгнээгээ солихгүй хурдаа хасна. Харцаа замын баруун зах руу чиглүүлэх нь тусална.'],
+['Гэрэл ба дохио','night','Урдах машиныг дагаж явахдаа шөнө ямар гэрэл хэрэглэх вэ?',['Ойрын гэрэл','Холын гэрэл','Гэрэлгүй'],0,'Холын гэрэл урдах жолоочийн толинд тусаж гялбаана. Урдах машин ойр байвал ойрын гэрэл хэрэглэнэ.'],
+['Гэрэл ба дохио','triangle','Ослын гэрлийг (бүх эргэх дохио зэрэг анивчих) хэзээ асаах вэ?',['Албадан зогссон, осол гарсан, чирэгдэж яваа үед','Буруу зогсоол хийхдээ','Хурдан явахдаа'],0,'Ослын гэрэл бусдыг аюулын талаар анхааруулна: эвдэрч, осолдож зогссон, гялбаж зогссон, чирэгдэж байгаа үед.'],
+['Гэрэл ба дохио','nohorn','Суурин газарт дуут дохиог хэзээ хэрэглэж болох вэ?',['Ослоос урьдчилан сэргийлэх зайлшгүй үед','Урдах машиныг хурдлуулах гэж','Мэндчилэхэд'],0,'Суурин газарт дуут дохиог зөвхөн осол гарахаас сэргийлэх зайлшгүй тохиолдолд л хэрэглэнэ.'],
+['Аюулгүй байдал','alc','Согтууруулах ундаа хэрэглээд жолоо барьж болох уу?',['Бага хэмжээгээр болно','Үгүй: ямар ч хэмжээгээр хориотой','Шөнө л хориотой'],1,'Согтууруулах ундаа, мансууруулах бодисын нөлөөтэй жолоодох нь хориотой бөгөөд эрх хасах хүртэл хариуцлага хүлээлгэдэг.'],
+['Аюулгүй байдал','alc','Ямар эм ууснаас хойш жолоодохыг хориглодог вэ?',['Анхаарал, хариу үйлдлийг сулруулдаг эм','Витамин','Ямар ч эм хамаагүй'],0,'Нойрмоглуулах, тайвшруулах зэрэг анхаарал сулруулдаг эм уусан бол жолоодохгүй. Эмийн зааврыг уншина.'],
+['Аюулгүй байдал','car','Хамгаалах бүс хэн зүүх ёстой вэ?',['Зөвхөн жолооч','Жолооч болон бүх зорчигч','Хотоос гадуур л'],1,'Бүс жолооч болон бүх зорчигчид хамаарна. Хүүхдийг насанд нь тохирсон суудалд суулгана.'],
+['Аюулгүй байдал','phone','Жолоо барьж явахдаа гар утсаар ярьж болох уу?',['Богино бол болно','Зөвхөн гар чөлөөтэй (hands-free) төхөөрөмжөөр','Улаан гэрэл дээр л'],1,'Гартаа утас барьж ярих, бичих хориотой. Утас руу 2 секунд харахад 60 км/ц-д 30 гаруй метр сохроор явна.'],
+['Аюулгүй байдал','car','Жолооч биедээ заавал ямар бичиг баримт авч явах вэ?',['Жолоодох эрхийн үнэмлэх, тээврийн хэрэгслийн гэрчилгээ, албан журмын даатгал','Зөвхөн иргэний үнэмлэх','Ямар ч хамаагүй'],0,'Цагдаа шаардвал жолоодох эрхийн үнэмлэх, тээврийн хэрэгслийн гэрчилгээ, жолоочийн хариуцлагын албан журмын даатгалаа үзүүлнэ.'],
+['Аюулгүй байдал','car','Ямар гэмтэлтэй үед машиныг цааш жолоодохыг хориглодог вэ?',['Тоормос, жолооны механизм ажиллахгүй үед','Радио ажиллахгүй үед','Шил бохир үед'],0,'Ажлын тоормос, жолооны механизм гэмтэлтэй бол хөдөлгөөнд оролцохыг хориглоно. Хурдан явах чадваргүй гэмтэлтэй бол засварын газар хүртэл болгоомжтой явна.'],
+['Аюулгүй байдал','snow','Хойд дугуй гулгаж машины ар тал хажуу тийш шидэгдвэл?',['Ар талын гулгасан тийш жолоогоо эргүүлж, тоормос огцом дарахгүй','Огцом тоормослоно','Жолоогоо эсрэг тийш огцом эргүүлнэ'],0,'Ар гулгавал жолоог гулгасан тийш нь зөөлөн эргүүлж машиныг тэгшилнэ. Огцом тоормос гулгалтыг хүчтэй болгоно.'],
+['Аюулгүй байдал','snow','Өвөл хөдлөхийн өмнө шил цасаар хучигдсан байвал?',['Бүх шил, толь, гэрлийг бүрэн цэвэрлэнэ','Урдах шилэнд жижиг нүх гаргана','Цэвэрлэхгүй явна'],0,'Харагдах орчин бүрэн хангагдсан байх ёстой. Толь, гэрэл, дээвэр дээрх цасыг ч цэвэрлэнэ, тоормослоход урагш унаж шилийг хаадаг.'],
+['Аюулгүй байдал','night','Удаан явж ядарч нойр хүрвэл?',['Аюулгүй газар зогсоод амарна','Цонх онгойлгоод үргэлжлүүлнэ','Хурдаа нэмж хурдан хүрнэ'],0,'Ядаргаа согтуурлын адил хариу үйлдлийг удаашруулна. 2 цаг тутамд амарч, нойр хүрвэл заавал зогсож унтана.'],
+['Аюулгүй байдал','crash','Осолд орсны дараа юуны түрүүнд?',['Зогсоод ослын гэрэл, гурвалжин тавьж, гэмтэгчид тусламж үзүүлж 102, 103-т мэдэгдэнэ','Машинаа зайлуулж явна','Хохирлоо тооцож маргана'],0,'Ослын газраас явахыг хориглоно. Аюулгүй байдлыг хангаж, гэмтэгчид тусламж үзүүлж, цагдаа (102), түргэн тусламж (103)-д мэдэгдэнэ.'],
+['Анхны тусламж','aid','Артерийн (тод улаан, оргилж гарах) цус алдалтад юу хийх вэ?',['Шархыг усаар угаана','Шархнаас дээш чангалуур тавьж, тавьсан цагийг тэмдэглэнэ','Юу ч хийхгүй хүлээнэ'],1,'Артерийн цус алдалт хурдан амь насанд аюул учруулна. Шархнаас дээш чангалуур тавьж цагийг бичиж үлдээнэ, 103 руу залгана.'],
+['Анхны тусламж','aid','Венийн (хар улаан, жигд урсах) цус алдалтад?',['Даралттай боолт тавина','Чангалуур заавал тавина','Шархыг нээлттэй орхино'],0,'Венийн цус алдалтад шарх дээр нь даралттай боолт тавьж, гэмтсэн хэсгийг өндөрлөнө.'],
+['Анхны тусламж','aid','Ухаангүй боловч амьсгалж буй хүнийг яаж хэвтүүлэх вэ?',['Нуруугаар нь','Хажуугаар нь тогтвортой байрлалд','Суулгана'],1,'Хажуугийн тогтвортой байрлал нь хэл унжих, бөөлжис амьсгалын замд орохоос сэргийлнэ.'],
+['Анхны тусламж','aid','Амьсгалгүй, ухаангүй хүнд зүрхний иллэг хийхдээ даралт ба амьсгалын харьцаа?',['30 даралт : 2 амьсгал','5 : 1','15 : 15'],0,'Насанд хүрэгчдэд 30 даралт, 2 амьсгал. Цээжний ясны дунд, 5–6 см гүн, минутад 100–120 удаа дарна. 103 ирэх хүртэл зогсоохгүй.'],
+['Анхны тусламж','aid','Түлэгдсэн хэсэгт юу хийх вэ?',['10–20 минут сэрүүн усаар хөргөнө','Тос түрхэнэ','Цэврүүг хагална'],0,'Сэрүүн урсгал усаар хөргөнө. Тос, өөх түрхэх, цэврүү хагалахыг хориглоно — халдвар орно.'],
+['Анхны тусламж','aid','Хугарсан гэж сэжиглэсэн гар, хөлийг?',['Шулуулж засна','Хөдөлгөөнгүй болгож чиг тавина','Иллэг хийнэ'],1,'Хугарлыг засах гэж оролдохгүй. Дээд, доод үеийг хамруулан чиг тавьж хөдөлгөөнгүй болгоно.'],
+['Анхны тусламж','crash','Мотоциклчин осолдож ухаантай хэвтэж байвал малгайг нь?',['Шууд тайлна','Амьсгалд саад болохгүй бол тайлахгүй','Заавал тайлна'],1,'Хүзүүний нугалам гэмтсэн байж болзошгүй тул амьсгал, зүрхний иллэгт зайлшгүй шаардлагагүй бол малгайг тайлахгүй.'],
+['Анхны тусламж','aid','Шокын байдалд (цонхийсон, хүйтэн хөлс, сул хурдан судас) орсон хүнийг?',['Хэвтүүлж хөлийг нь өндөрлөж, дулаалж тайвшруулна','Босгож алхуулна','Хүйтэн ус уулгана'],0,'Хэвтүүлж хөлийг 20–30 см өндөрлөж, хөнжлөөр дулаална. Хэвлийн гэмтэл байж болох тул ус, хоол өгөхгүй.']
+];
+const $=id=>document.getElementById(id);
+const CATS=[...new Set(Q.map(q=>q[0]))];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode='exam',cat=CATS[0],set=[],i=0,picks=[],perm=[],left=1200,tick=null,over=false;
+const shuf=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function start(m){
+  if(m)mode=m;clearInterval(tick);over=false;i=0;picks=[];
+  const ids=Q.map((_,k)=>k);
+  set=mode==='exam'?shuf(ids).slice(0,20):mode==='topic'?ids.filter(k=>Q[k][0]===cat):shuf(LS.get('jol-wrong',[]).filter(k=>Q[k]));
+  perm=set.map(q=>shuf(Q[q][3].map((_,k)=>k)));
+  for(const[id,v]of[['mExam','exam'],['mTopic','topic'],['mWrong','wrong']])$(id).setAttribute('aria-pressed',mode===v);
+  $('cats').hidden=mode!=='topic';
+  $('cats').innerHTML=CATS.map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c} · ${Q.filter(q=>q[0]===c).length}</button>`).join('');
+  $('tWrap').hidden=mode!=='exam';
+  if(mode==='exam'){left=1200;$('timer').textContent=fmt(left);$('timer').className='';tick=setInterval(()=>{left--;$('timer').textContent=fmt(Math.max(left,0));$('timer').className=left<=120?'low':'';if(left<=0){clearInterval(tick);over=true;i=set.length;render()}},1000)}
+  render();
+}
+function score(){let ok=0,bad=0;picks.forEach((p,k)=>{if(p==null)return;p===Q[set[k]][4]?ok++:bad++});return[ok,bad]}
+function head(){const[ok,bad]=score();$('sOk').textContent=ok;$('sBad').textContent=bad;$('dots').innerHTML=set.map((q,k)=>`<i class="${picks[k]!=null?(picks[k]===Q[q][4]?'ok':'bad'):k===i?'cur':''}"></i>`).join('')}
+function pick(k){
+  picks[i]=k;const q=set[i];let w=LS.get('jol-wrong',[]);
+  if(k!==Q[q][4]){if(!w.includes(q))w.push(q)}else if(mode==='wrong')w=w.filter(x=>x!==q);
+  LS.set('jol-wrong',w);render();$('next')?.focus();
+}
+function render(){
+  head();
+  if(!set.length){$('app').innerHTML=`<section class="card empty" style="display:block"><h2>Алдсан асуулт алга</h2><p class="hint">Шалгалт эсвэл сэдвээр дадлага хийхэд алдсан асуултууд энд цугларна.</p><button class="btn" id="toExam">Шалгалт эхлэх</button></section>`;return}
+  if(i>=set.length)return result();
+  const[c,sg,txt,opts,ans,ex]=Q[set[i]],p=picks[i],done=p!=null;
+  $('app').innerHTML=`<section class="card">
+    <div class="pic"><span class="cat">${c}</span>${SG[sg]}</div>
+    <div><p class="qn">Асуулт ${i+1} / ${set.length}</p><h2>${txt}</h2>
+    <div class="ans">${perm[i].map((k,n)=>`<button data-k="${k}" ${done?'disabled':''} class="${done?(k===ans?'right':k===p?'wrong':''):''}"><span class="k">${'АБВГ'[n]}</span><span>${opts[k]}</span></button>`).join('')}</div>
+    ${done?`<div class="ex ${p===ans?'':'bad'}"><h3>${p===ans?'Зөв!':'Буруу. Зөв хариулт: '+'АБВГ'[perm[i].indexOf(ans)]}</h3><p>${ex}</p></div>`:''}
+    <div class="nav"><button class="btn ghost" id="prev" ${i?'':'disabled'}>Өмнөх</button><span class="hint">${done?'':'Хариултаа сонгоно уу (1, 2, 3 товч)'}</span><button class="btn" id="next" ${done?'':'disabled'}>${i===set.length-1?'Дүн харах':'Дараах'}</button></div></div></section>`;
+}
+function result(){
+  clearInterval(tick);
+  const[ok,bad]=score(),miss=set.length-ok-bad,pass=mode==='exam'?ok>=set.length-2:bad===0&&!miss;
+  const wrong=set.map((q,k)=>[q,picks[k]]).filter(([q,p])=>p!==Q[q][4]);
+  if(mode==='exam'){const b=LS.get('jol-best',0);if(ok>b)LS.set('jol-best',ok)}
+  const best=LS.get('jol-best',0);
+  $('app').innerHTML=`<section class="card" style="display:block"><div class="res"><p class="qn">${over?'Хугацаа дууслаа':'Таны дүн'}</p>
+  <div class="big ${pass?'pass':'fail'}">${ok}/${set.length}</div>
+  <h2>${pass?'Тэнцлээ! Дүрмээ сайн мэдэж байна.':`Тэнцсэнгүй: ${bad} алдаа${miss?`, ${miss} хариулаагүй`:''}. Доорх тайлбарыг давтаарай.`}</h2>
+  ${mode==='exam'&&best?`<p class="hint">Таны хамгийн сайн дүн: ${best}/20</p>`:''}
+  <div class="nav" style="justify-content:center"><button class="btn" id="again">Дахин эхлэх</button>${wrong.length?'<button class="btn ghost" id="toWrong">Алдсанаа давтах</button>':''}</div></div>
+  ${wrong.length?`<div class="rev">${wrong.map(([q,p])=>`<div><b>${Q[q][2]}</b>${p!=null?`<p>Таны хариулт: ${Q[q][3][p]}</p>`:'<p>Хариулаагүй</p>'}<p><b>Зөв:</b> ${Q[q][3][Q[q][4]]}</p><p class="hint">${Q[q][5]}</p></div>`).join('')}</div>`:''}</section>`;
+}
+$('app').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!=null)pick(+b.dataset.k);
+  else if(b.id==='next'){i++;render();$('app').scrollIntoView({block:'start'})}
+  else if(b.id==='prev'){i--;render()}
+  else if(b.id==='again')start();
+  else if(b.id==='toWrong')start('wrong');
+  else if(b.id==='toExam')start('exam');
+});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;start('topic')}});
+document.addEventListener('keydown',e=>{if(i>=set.length||!set.length)return;const n=+e.key;if(n>=1&&n<=Q[set[i]][3].length&&picks[i]==null)pick(perm[i][n-1]);else if(e.key==='Enter'&&picks[i]!=null&&document.activeElement.tagName!=='BUTTON'){i++;render()}});
+$('mExam').onclick=()=>start('exam');$('mTopic').onclick=()=>start('topic');$('mWrong').onclick=()=>start('wrong');
+const NAMES=[['stop','Зогс'],['yield','Зам тавьж өг'],['main','Гол зам'],['noentry','Орохыг хориглоно'],['novehicle','Хөдөлгөөнийг хориглоно'],['speed40','Хурдны дээд хязгаар'],['min30','Хурдны доод хязгаар'],['noover','Гүйцэхийг хориглоно'],['nopark','Зогсоол хориглоно'],['nostop','Зогсохыг хориглоно'],['noleft','Зүүн эргэхийг хориглоно'],['nouturn','Буцахыг хориглоно'],['nohorn','Дуут дохио хориглоно'],['right','Зөвхөн баруун'],['straight','Зөвхөн шулуун'],['round','Тойрог хөдөлгөөн'],['oneway','Нэг чигийн зам'],['park','Зогсоол'],['ped','Явган хүний гарц'],['kids','Хүүхэд'],['rail','Хаалттай гарам'],['bend','Аюултай эргэлт'],['narrow','Замын нарийсал'],['work','Замын засвар'],['hump','Овойлт'],['ice','Гулгаа зам'],['warn','Бусад аюул']];
+const kind=k=>['stop','yield','main'].includes(k)?'Давуу эрх':['kids','rail','bend','narrow','work','hump','ice','warn'].includes(k)?'Анхааруулах':['right','straight','round','min30'].includes(k)?'Заавал биелүүлэх':['oneway','park','ped'].includes(k)?'Мэдээлэл':'Хориглох';
+$('gal').innerHTML=NAMES.map(([k,n])=>`<figure>${SG[k]}<figcaption>${n}<small>${kind(k)}</small></figcaption></figure>`).join('');
+window.claude?.hot?.ready?window.claude.hot.ready(()=>start('exam')):start('exam');
+}
+</script>
+</body>
+</html>
