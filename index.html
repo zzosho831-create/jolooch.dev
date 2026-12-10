@@ -17,6 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1730);--ink:light-dark(#0d1526,#eef3ff);--blue:#0b5cd5;--blue2:light-dark(#e8f0fd,#13264a);--red:#d6232c;--yel:#ffc400;--ok:#138a4b;--mut:light-dark(#5b6478,#a9b6d3);--line:light-dark(#d7deea,#25365a);--card:light-dark(#fff,#10203f);--lnk:light-dark(#0b5cd5,#8fb6ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
 .top{background:var(--blue);color:#fff;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
@@ -75,7 +76,10 @@ h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif;letter-spacing:-.0
 .facts b{display:block;font:800 24px/1.2 Unbounded,sans-serif;color:var(--lnk);white-space:nowrap}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px}
 .gal figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--card)}
-.gal svg{width:72px;height:72px;display:block;margin:0 auto 8px}
+.gal svg,.gal img{width:72px;height:72px;object-fit:contain;display:block;margin:0 auto 8px}
+.gsec{font:700 18px "Golos Text",sans-serif;margin:24px 0 0}
+.pic img.sgn{width:min(100%,260px);height:auto;max-height:260px;object-fit:contain}
+.gal figcaption b{display:block}
 .gal figcaption{font-size:14px;line-height:1.3}
 .gal small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
 .note{color:var(--mut);font-size:13px;margin-top:24px}
@@ -105,7 +109,7 @@ h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif;letter-spacing:-.0
 <body>
 <header class="top"><div class="wrap">
   <h1>Жолоочийн онолын шалгалтын бэлтгэл</h1>
-  <p class="sub"><span id="qcount">200</span> асуулт, хариулт бүр Замын хөдөлгөөний дүрмийн заалтаар нотлогдсон. Шалгалттай ижил: 20 асуулт, 20 минут.</p>
+  <p class="sub"><span id="qcount">312</span> асуулт: дүрмийн заалт бүрээр нотолсон тайлбартай, 165 албан ёсны тэмдэг. Шалгалттай ижил: 20 асуулт, 20 минут.</p>
   <div class="bar">
     <div class="modes" role="group" aria-label="Горим">
       <button id="mExam" aria-pressed="true">Шалгалт</button>
@@ -120,7 +124,7 @@ h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif;letter-spacing:-.0
 </div></header>
 <main><div class="wrap" id="app"><p class="hint">Ачаалж байна…</p></div>
 <div class="wrap">
-  <h2 class="sec" id="tovch">Тоонууд ба тэмдгүүд</h2>
+  <h2 class="sec" id="tovch">Тоонууд ба замын тэмдэг</h2>
   <div class="facts">
     <div><b>60 / 80 / 100</b>км/ц: суурин газар / гадна / тууш зам (12.4)</div>
     <div><b>15 / 30 / 50 м</b>Ослын зогсолтын тэмдэг: суурин газар / гадна / тууш зам (9.5)</div>
@@ -129,7 +133,8 @@ h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif;letter-spacing:-.0
     <div><b>7 хоног</b>Онолд унавал дахин өгөх хүлээлт</div>
     <div><b>6 сар</b>Онолд тэнцсэн дүн хүчинтэй хугацаа</div>
   </div>
-  <div class="gal" id="gal"></div>
+  <div id="gal"></div>
+  <details class="note"><summary>Эх сурвалж, лиценз</summary><p>Тэмдгийн дугаар, нэр: Википедиа, «<a href="https://mn.wikipedia.org/wiki/Монголын_замын_хөдөлгөөний_тэмдэг">Монголын замын хөдөлгөөний тэмдэг</a>» (MNS 4597:2014), CC BY-SA. Тэмдгийн зураг: <a href="https://www.npmjs.com/package/@road-signs/mn">@road-signs/mn</a> (MIT, © Karl Norling), эх зураг <a href="https://commons.wikimedia.org/wiki/Category:SVG_road_signs_in_Mongolia">Wikimedia Commons</a>.</p></details>
   <p class="note">Эх сурвалж: Монгол Улсын Замын хөдөлгөөний дүрэм (Засгийн газрын 2018 оны 239 дүгээр тогтоолын хавсралт, 2026 оны өөрчлөлтийг оруулсан, legalinfo.mn), <span id="ccount">284</span> заалт. Асуулт, тайлбарыг тэр дүрмээр шинээр бичив; албан ёсны шалгалтын асуулт өөр байж болно.</p>
 </div></main>
 <script>
@@ -245,6 +250,34 @@ const road=(o={})=>{
   if(snow)s+=Array.from({length:60},()=>`<circle cx="${rnd()*W}" cy="${rnd()*H}" r="${.8+rnd()*1.6}" fill="#fff" opacity=".9"/>`).join('');
   return s+'</svg>';
 };
+const TOPC={blue:'#0b5cd5',red:'#d6232c',orange:'#f0a500',green:'#14915a'};
+const TP={S:{x:115,y:168,r:0,p:{straight:'M115 146V30',left:'M115 146V100Q115 85 100 85H34',right:'M115 146Q115 115 140 115H192'},sg:[162,150]},
+N:{x:85,y:32,r:180,p:{straight:'M85 54V170',left:'M85 54V100Q85 115 100 115H166',right:'M85 54Q85 85 60 85H8'},sg:[44,30]},
+E:{x:168,y:85,r:-90,p:{straight:'M146 85H34',left:'M146 85H100Q85 85 85 100V166',right:'M146 85Q115 85 115 60V8'},sg:[146,30]},
+W:{x:32,y:115,r:90,p:{straight:'M54 115H166',left:'M54 115H100Q115 115 115 100V34',right:'M54 115Q85 115 85 140V192'},sg:[30,146]}};
+const topv=o=>{
+  const t=!!o.t;let s=`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="14" fill="#8bc27a"/>`;
+  s+=t?'<rect y="70" width="200" height="60" fill="#5a6172"/><rect x="70" y="128" width="60" height="72" fill="#5a6172"/><path d="M0 100H200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/><path d="M100 132V200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>':'<rect x="70" width="60" height="200" fill="#5a6172"/><rect y="70" width="200" height="60" fill="#5a6172"/><path d="M100 0V68M100 132V200M0 100H68M132 100H200" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>';
+  s+='<path d="M70 70H130V130H70Z" fill="#5a6172"/>';
+  if(o.ped){s+='<g fill="#fff">'+[0,1,2,3,4].map(n=>`<rect x="136" y="${72+n*12}" width="16" height="7"/>`).join('')+'</g><circle cx="144" cy="96" r="7" fill="#f2c9a0"/><rect x="139" y="103" width="10" height="16" rx="3" fill="#d6232c"/>'}
+  const cars=o.cars||[];
+  cars.forEach(c=>{const d=TP[c.from]||TP.S;const col=TOPC[c.color]||TOPC.red;const pth=d.p[c.go||'straight'];if(pth)s+=arr(pth,col)});
+  cars.forEach(c=>{const d=TP[c.from]||TP.S;const col=TOPC[c.color]||TOPC.red;
+    if(c.type==='tram')s+=`<g transform="translate(${d.x} ${d.y}) rotate(${d.r})"><rect x="-11" y="-26" width="22" height="52" rx="5" fill="#e0262f" stroke="#fff" stroke-width="2"/><text x="0" y="5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="sans-serif" transform="rotate(${-d.r})">${esc(c.label||'')}</text></g>`;
+    else if(c.type==='bus')s+=`<g transform="translate(${d.x} ${d.y}) rotate(${d.r})"><rect x="-11" y="-24" width="22" height="48" rx="4" fill="${col}" stroke="#fff" stroke-width="2"/><text x="0" y="5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="sans-serif" transform="rotate(${-d.r})">${esc(c.label||'')}</text></g>`;
+    else{s+=vcar(d.x,d.y,d.r,c.type==='police'||c.type==='amb'?'#f4f4f4':col,'');s+=`<text x="${d.x}" y="${d.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="${c.type==='police'||c.type==='amb'?'#111':'#fff'}" font-family="sans-serif">${esc(c.label||'')}</text>`;
+      if(c.type==='police'||c.type==='amb')s+=`<g transform="translate(${d.x} ${d.y}) rotate(${d.r})"><rect x="-8" y="-6" width="7" height="4" fill="#1d5cff"/><rect x="1" y="-6" width="7" height="4" fill="${c.type==='police'?'#ff2030':'#1d5cff'}"/></g>`}});
+  (o.signs||[]).forEach(g=>{const d=TP[g.at];if(d&&SG[g.key])s+=mini(d.sg[0],d.sg[1],g.key)});
+  if(o.light){const st={red:[1,0,0],green:[0,0,1],yellow:[0,1,0],flash:[0,1,0]}[o.light]||[0,0,0];s+=`<g transform="translate(140 136)"><rect width="16" height="40" rx="4" fill="#1d2330"/>${['#e0262f','#ffc400','#1fbf62'].map((c,n)=>`<circle cx="8" cy="${9+n*11}" r="4.5" fill="${st[n]?c:'#3a3f4b'}"/>`).join('')}</g>`}
+  if(o.cop)s+='<g transform="translate(100 100)"><circle r="9" fill="#0b5cd5"/><circle r="5" fill="#f2c9a0"/><rect x="-20" y="-3" width="40" height="6" rx="3" fill="#0b5cd5"/></g>';
+  return s+'</svg>';
+};
+const sceneSvg=o=>{if(!o)return'';
+  if(o.k==='road')return road(Object.assign({seed:(o.cars||[]).length*7+3},o));
+  if(o.k==='top')return topv(o);
+  if(o.k==='sign')return SG[o.key]||'';
+  if(o.k==='light')return SG[o.state]||SG.red;
+  return SG[o.k]||'';};
 const Rd=(o)=>road(Object.assign({seed:11},o));
 Object.assign(SG,{
 r_city:Rd({cars:[{x:.45,s:.45,c:'#c8ccd4'},{x:-.5,s:.3,c:'#e8e8ea',front:1}]}),
@@ -294,9 +327,9 @@ function render(){
   head();
   if(!set.length){$('app').innerHTML=`<section class="card empty" style="display:block"><h2>Алдсан асуулт алга</h2><p class="hint">Шалгалт эсвэл сэдвээр дадлага хийхэд алдсан асуултууд энд цугларна.</p><button class="btn" id="toExam">Шалгалт эхлэх</button></section>`;return}
   if(i>=set.length)return result();
-  const q=Q[set[i]],p=picks[i],done=p!=null,pk=picFor(q),wide=pk.startsWith('r_');
+  const q=Q[set[i]],p=picks[i],done=p!=null;let sc=q.scene;const sk=sc&&sc.k==='sign'?sc.key:(!sc&&!q.img?q.pic:null),off=sk&&SIGNMAP[sk]&&SIGNS.find(x=>x.n===SIGNMAP[sk]);const img=q.img||(off&&off.img);if(off)sc=null;const pk=img||sc?'':picFor(q),wide=sc?sc.k==='road':pk.startsWith('r_');
   $('app').innerHTML=`<section class="card${wide?' wide':''}">
-    <div class="pic"><span class="cat">${esc(q.cat)}</span>${SG[pk]}</div>
+    <div class="pic"><span class="cat">${esc(q.cat)}</span>${img?`<img class="sgn" src="${esc(img)}" alt="Замын тэмдэг">`:sc?sceneSvg(sc):SG[pk]}</div>
     <div><p class="qn">Асуулт ${i+1} / ${set.length}</p><h2>${esc(q.q)}</h2>
     <div class="ans">${perm[i].map((k,n)=>`<button data-k="${k}" ${done?'disabled':''} class="${done?(k===q.ans?'right':k===p?'wrong':''):''}"><span class="k">${'АБВГ'[n]}</span><span>${esc(q.opts[k])}</span></button>`).join('')}</div>
     ${done?`<div class="ex ${p===q.ans?'':'bad'}"><h3>${p===q.ans?'Зөв!':'Буруу. Зөв хариулт: '+'АБВГ'[perm[i].indexOf(q.ans)]}</h3><p>${esc(q.ex)}</p>${quote(q.clause)}</div>`:''}
@@ -342,8 +375,10 @@ document.addEventListener('keydown',e=>{if(mode==='book'||i>=set.length||!set.le
 $('mExam').onclick=()=>start('exam');$('mTopic').onclick=()=>start('topic');$('mWrong').onclick=()=>start('wrong');$('mBook').onclick=()=>start('book');
 const NAMES=[['stop','Зогс'],['yield','Зам тавьж өг'],['main','Гол зам'],['noentry','Орохыг хориглоно'],['novehicle','Хөдөлгөөнийг хориглоно'],['speed40','Хурдны дээд хязгаар'],['min30','Хурдны доод хязгаар'],['noover','Гүйцэхийг хориглоно'],['nopark','Зогсоол хориглоно'],['nostop','Зогсохыг хориглоно'],['noleft','Зүүн эргэхийг хориглоно'],['nouturn','Буцахыг хориглоно'],['nohorn','Дуут дохио хориглоно'],['right','Зөвхөн баруун'],['straight','Зөвхөн шулуун'],['round','Тойрог хөдөлгөөн'],['oneway','Нэг чигийн зам'],['park','Зогсоол'],['ped','Явган хүний гарц'],['kids','Хүүхэд'],['rail','Хаалттай гарам'],['bend','Аюултай эргэлт'],['narrow','Замын нарийсал'],['work','Замын засвар'],['hump','Овойлт'],['ice','Гулгаа зам'],['warn','Бусад аюул']];
 const kind=k=>['stop','yield','main'].includes(k)?'Давуу эрх':['kids','rail','bend','narrow','work','hump','ice','warn'].includes(k)?'Анхааруулах':['right','straight','round','min30'].includes(k)?'Заавал биелүүлэх':['oneway','park','ped'].includes(k)?'Мэдээлэл':'Хориглох';
-$('gal').innerHTML=NAMES.map(([k,n])=>`<figure>${SG[k]}<figcaption>${n}<small>${kind(k)}</small></figcaption></figure>`).join('');
-Promise.all([fetch('data/questions.json').then(r=>r.json()),fetch('data/rules.json').then(r=>r.json())]).then(([q,r])=>{
+let SIGNS=[];const SIGNMAP={stop:'3.5',main:'3.1',noentry:'2.1',novehicle:'2.2',speed40:'2.24',min30:'4.6',noover:'2.20',nopark:'2.28',nostop:'2.27',noleft:'2.18.б',nouturn:'2.19',nohorn:'2.26',right:'4.1.б',straight:'4.1.а',round:'4.3',kids:'1.19',rail:'1.1',bend:'1.8.а',narrow:'1.15.а',work:'1.21',hump:'1.17',ice:'1.12',warn:'1.28'};
+Promise.all([fetch('data/questions.json').then(r=>r.json()),fetch('data/rules.json').then(r=>r.json()),fetch('data/signs.json').then(r=>r.json()).catch(()=>[])]).then(([q,r,sg])=>{SIGNS=sg;
+  const secs=[...new Set(sg.map(s=>s.sec))];$('gal').innerHTML=secs.map(s=>`<h3 class="gsec">${esc(s)}</h3><div class="gal">${sg.filter(x=>x.sec===s).map(x=>`<figure><img src="${esc(x.img)}" alt="" loading="lazy"><figcaption><b>${esc(x.n)}</b> ${esc(x.name)}</figcaption></figure>`).join('')}</div>`).join('');
+  
   Q=q;RULES=r;r.forEach(c=>c.c.forEach(([n,t])=>{if(n)CL[n]=t}));CATS=[...new Set(Q.map(x=>x.cat))];cat=CATS[0];
   $('qcount').textContent=Q.length;$('ccount').textContent=Object.keys(CL).length;
   const h=location.hash.slice(1);start(h==='nom'?'book':'exam');
