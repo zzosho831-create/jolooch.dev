@@ -225,6 +225,15 @@ h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Montserrat,sans-serif;letter-spacing:-.
 }
 @media(max-width:979px){.gl{max-width:calc(52vh * 400 / 260);width:100%;margin:0 auto}}
 @media(max-width:720px){.gop button{padding:11px 12px;min-height:48px;font-size:15.5px}.gq{font-size:17px}.gfb{font-size:15px}}
+
+.gpct{display:flex;align-items:baseline;gap:10px;justify-content:center}.gpct b{font:900 clamp(56px,10vw,84px)/1 Montserrat,sans-serif;color:var(--ok)}.gpct span{font:800 22px "Golos Text",sans-serif;color:var(--mut)}
+.disc{position:relative;display:flex;gap:18px;align-items:center;text-align:left;width:min(100%,560px);background:linear-gradient(135deg,#0b4fc0,#06173f);color:#fff;border-radius:22px;padding:24px 22px 20px;box-shadow:0 16px 36px rgba(0,0,0,.28);border:3px solid #ffc400}
+.disc img{flex:none;width:84px;height:84px}
+.disc small{display:block;font:700 14px "Golos Text",sans-serif;color:#ffc400;letter-spacing:.06em;text-transform:uppercase}
+.disc strong{display:block;font:900 clamp(26px,4.5vw,34px)/1.1 Montserrat,sans-serif;margin:4px 0 6px}
+.disc p{margin:0;font-size:15px;opacity:.88}
+.disc .soon{position:absolute;top:-16px;right:16px;background:#ffc400;color:#111;font:800 14px "Golos Text",sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+@media(max-width:480px){.disc{flex-direction:column;text-align:center}.disc img{width:70px;height:70px}}
 </style>
 </head>
 <body>
@@ -568,6 +577,7 @@ const GS_=[
  s:n=>GV.sky()+GV.city()+GV.ground()+GV.road()+GV.carR(318,150,1.05,'#3a7bd5')+GV.carR(282,126,.7,'#e8e8ee')+`<g class="g-roll"><g transform="translate(300 168)"><g class="g-spin"><circle r="8" fill="#ff5a3c"/><path d="M-8 0 H8 M0 -8 V8" stroke="#fff" stroke-width="2"/></g></g></g>`+GV.hood()}
 ];
 let G=null;
+const GDISC=[[100,10],[80,7],[60,5]]; // [зөв %-иас дээш, хөнгөлөлт %]
 const GT=15;
 function game(){
  const best=LS.get('jol-game-best',0);
@@ -595,13 +605,16 @@ function gPick(k){
  document.querySelector('.hud .pts').textContent=G.pts+' оноо';
  const st=document.querySelector('.hud .stk');st.hidden=G.stk<2;st.textContent='🔥 '+G.stk+' дараалан';
  $('gNext').focus({preventScroll:true});
- if(innerWidth<980)setTimeout(()=>$('gfb').scrollIntoView({block:'nearest',behavior:'smooth'}),700);
+ if(innerWidth<980)setTimeout(()=>$('gfb')?.scrollIntoView({block:'nearest',behavior:'smooth'}),700);
 }
 function gNext(){if(G.i>=GS_.length-1)return gEnd();G.i++;gRender();gTop()}
 function gEnd(){
  clearInterval(G.t);const best=LS.get('jol-game-best',0),nb=G.pts>best;if(nb)LS.set('jol-game-best',G.pts);
  const st=G.ok>=11?3:G.ok>=8?2:G.ok>=5?1:0;
- $('app').innerHTML=`<section class="gm gintro gend"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>Тоглоом дууслаа!</h2><p style="font:900 44px Montserrat,sans-serif;margin:0;color:var(--lnk)">${G.pts} оноо</p><p class="hint">${G.ok} / ${GS_.length} нөхцөлд зөв шийдвэр гаргалаа${nb?' · 🏆 Шинэ дээд оноо!':''}</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="gGo">Дахин тоглох ↻</button><button class="btn ghost" id="toExam">Шалгалт өгөх</button></div></section>`;
+ const pct=Math.round(G.ok/GS_.length*100),disc=GDISC.find(d=>pct>=d[0])?.[1]||0;
+ $('app').innerHTML=`<section class="gm gintro gend"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>Тоглоом дууслаа!</h2><p style="font:900 44px Montserrat,sans-serif;margin:0;color:var(--lnk)">${G.pts} оноо</p><p class="hint">${G.ok} / ${GS_.length} нөхцөлд зөв шийдвэр гаргалаа${nb?' · 🏆 Шинэ дээд оноо!':''}</p>
+ <div class="gpct"><b>${pct}%</b><span>зөв</span></div>
+ <div class="disc"><span class="soon">⏳ Тун удахгүй</span><img src="data/khuleg-logo.svg" alt=""><div><small>Хүлэг авто сургууль · Жолооны курс</small>${disc?`<strong>${disc}% хөнгөлөлт</strong><p>Таны үр дүнгээр курсийн төлбөрөөс ${disc}% хөнгөлөх эрх. Хөнгөлөлт тун удахгүй идэвхжинэ.</p>`:`<strong>Хөнгөлөлт авах боломжтой!</strong><p>${GDISC[GDISC.length-1][0]}%-иас дээш зөв хариулбал курсийн хөнгөлөлт эдэлнэ. Дахин оролдоорой!</p>`}</div></div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="gGo">Дахин тоглох ↻</button><button class="btn ghost" id="toExam">Шалгалт өгөх</button></div></section>`;
  if(st>=2)confetti();
 }
 function confetti(){const cs=['#ffc400','#0b5cd5','#d6232c','#138a4b','#fff'];for(let k=0;k<70;k++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=cs[k%5];e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=2+Math.random()*1.5+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
