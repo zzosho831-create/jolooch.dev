@@ -200,6 +200,31 @@ h2.sec{font:800 clamp(24px,3vw,34px)/1.1 Montserrat,sans-serif;letter-spacing:-.
 .g-beam{transition:transform .8s,opacity .8s;transform-box:fill-box;transform-origin:50% 100%}
 .lowbeam .g-beam{transform:scaleY(.45);opacity:.7}
 .g-right{transition:transform 1.2s ease}.moveright .g-right{transform:translateX(-60px)}
+
+/* fit: compact header on phones */
+@media(max-width:720px){
+ .top{padding:14px 14px 0}
+ h1{font-size:21px;margin:0 0 2px}
+ .sub{display:none}
+ .bar{padding:10px 0 8px;gap:8px}
+ .modes{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .modes::-webkit-scrollbar{display:none}
+ .modes button{flex:none;padding:8px 12px;min-height:40px;font-size:14px}
+ .stat{gap:12px;font-size:14px}.stat b{font-size:18px}
+ .cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}.cats button{flex:none}
+ .dots{padding-bottom:12px}
+ main{padding-top:4px}
+}
+/* game layout */
+.gbody{display:grid;gap:14px}
+.gr{display:grid;gap:12px;align-content:start}
+@media(min-width:980px){
+ .gm.play{max-width:1140px}
+ .gbody{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+ .gl{position:sticky;top:12px}
+}
+@media(max-width:979px){.gl{max-width:calc(52vh * 400 / 260);width:100%;margin:0 auto}}
+@media(max-width:720px){.gop button{padding:11px 12px;min-height:48px;font-size:15.5px}.gq{font-size:17px}.gfb{font-size:15px}}
 </style>
 </head>
 <body>
@@ -548,12 +573,13 @@ function game(){
  const best=LS.get('jol-game-best',0);
  $('app').innerHTML=`<section class="gm gintro"><div style="font-size:64px">🚗</div><h2>Нөхцөл байдлын тоглоом</h2><p class="hint">Зураг хөдөлнө — «Энэ үед та яах вэ?» гэдэгт хурдан, зөв шийдвэр гарга.</p><div class="rules"><span>🎬 ${GS_.length} нөхцөл</span><span>⏱ ${GT} сек</span><span>🔥 Дараалсан зөв = бонус</span></div>${best?`<p class="hint">Таны дээд оноо: <b>${best}</b></p>`:''}<button class="btn" id="gGo" style="font-size:20px;padding:16px 40px">Эхлэх ▶</button></section>`;
 }
-function gStart(){G={order:shuf(GS_.map((_,k)=>k)),i:0,pts:0,stk:0,ok:0,t:null,left:GT,done:false};gRender()}
+function gTop(){const e=document.querySelector('.gm');if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-8})}
+function gStart(){G={order:shuf(GS_.map((_,k)=>k)),i:0,pts:0,stk:0,ok:0,t:null,left:GT,done:false};gRender();gTop()}
 function gRender(){
  clearInterval(G.t);const s=GS_[G.order[G.i]];G.perm=shuf(s.o.map((_,k)=>k));G.done=false;G.left=GT;
- $('app').innerHTML=`<section class="gm"><div class="hud"><span>🎬 ${G.i+1} / ${GS_.length}</span><span class="stk" ${G.stk<2?'hidden':''}>🔥 ${G.stk} дараалан</span><span class="pts">${G.pts} оноо</span></div><div class="tbar"><i id="gbar"></i></div>
- <div class="gsc" id="gsc">${GV.svg('',s.s())}<span class="ask">Энэ үед та яах вэ?</span><div class="pop" id="gpop"></div></div>
- <p class="gq">${esc(s.t)}</p><div class="gop">${G.perm.map((k,j)=>`<button data-g="${k}"><span class="k">${'АБВ'[j]}</span>${esc(s.o[k])}</button>`).join('')}</div><div id="gfb"></div></section>`;
+ $('app').innerHTML=`<section class="gm play"><div class="hud"><span>🎬 ${G.i+1} / ${GS_.length}</span><span class="stk" ${G.stk<2?'hidden':''}>🔥 ${G.stk} дараалан</span><span class="pts">${G.pts} оноо</span></div><div class="tbar"><i id="gbar"></i></div>
+ <div class="gbody"><div class="gl"><div class="gsc" id="gsc">${GV.svg('',s.s())}<span class="ask">Энэ үед та яах вэ?</span><div class="pop" id="gpop"></div></div></div>
+ <div class="gr"><p class="gq">${esc(s.t)}</p><div class="gop">${G.perm.map((k,j)=>`<button data-g="${k}"><span class="k">${'АБВ'[j]}</span>${esc(s.o[k])}</button>`).join('')}</div><div id="gfb"></div></div></div></section>`;
  const bar=$('gbar');bar.style.transition='none';bar.style.transform='scaleX(1)';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`transform ${GT}s linear`;bar.style.transform='scaleX(0)'}));
  G.t=setInterval(()=>{if(--G.left<=0){clearInterval(G.t);gPick(-1)}},1000);
 }
@@ -569,8 +595,9 @@ function gPick(k){
  document.querySelector('.hud .pts').textContent=G.pts+' оноо';
  const st=document.querySelector('.hud .stk');st.hidden=G.stk<2;st.textContent='🔥 '+G.stk+' дараалан';
  $('gNext').focus({preventScroll:true});
+ if(innerWidth<980)setTimeout(()=>$('gfb').scrollIntoView({block:'nearest',behavior:'smooth'}),700);
 }
-function gNext(){if(G.i>=GS_.length-1)return gEnd();G.i++;gRender();$('app').scrollIntoView({block:'start'})}
+function gNext(){if(G.i>=GS_.length-1)return gEnd();G.i++;gRender();gTop()}
 function gEnd(){
  clearInterval(G.t);const best=LS.get('jol-game-best',0),nb=G.pts>best;if(nb)LS.set('jol-game-best',G.pts);
  const st=G.ok>=11?3:G.ok>=8?2:G.ok>=5?1:0;
